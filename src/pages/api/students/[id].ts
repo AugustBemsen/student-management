@@ -1,7 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { db } from "@/lib/db";
-import { validateStudentForm, hasErrors, formDataToStudentInput } from "@/lib/validation";
-import type { Student, StudentFormData } from "@/types/student";
+import {
+  formToStudentInput,
+  studentFormSchema,
+  zodErrorsToFieldErrors,
+} from "@/lib/validation";
+import type { Student } from "@/types/student";
 
 type ApiResponse =
   | Student
@@ -50,17 +54,20 @@ function handlePut(
     return res.status(404).json({ error: "Student not found" });
   }
 
-  const body = req.body as StudentFormData;
+  const parsed = studentFormSchema.safeParse(req.body);
 
-  // Server-side validation
-  const errors = validateStudentForm(body);
-  if (hasErrors(errors)) {
-    return res.status(400).json({ errors: errors as Record<string, string> });
+  if (!parsed.success) {
+    return res.status(400).json({ errors: zodErrorsToFieldErrors(parsed.error) });
   }
 
-  const input = formDataToStudentInput(body);
+  const input = formToStudentInput(parsed.data);
   const updated = db.update(id, input);
-  return res.status(200).json(updated!);
+
+  if (!updated) {
+    return res.status(404).json({ error: "Student not found" });
+  }
+
+  return res.status(200).json(updated);
 }
 
 function handleDelete(id: string, res: NextApiResponse<{ message: string } | { error: string }>) {

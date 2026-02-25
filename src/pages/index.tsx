@@ -1,13 +1,12 @@
-import { useEffect } from "react";
-import { useRouter } from "next/router";
+import { type GetServerSideProps } from "next";
 
-/** Redirect root to /students */
+export const getServerSideProps: GetServerSideProps = async () => ({
+  redirect: {
+    destination: "/students",
+    permanent: false,
+  },
+});
+
 export default function Home() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/students");
-  }, [router]);
-
   return null;
 }

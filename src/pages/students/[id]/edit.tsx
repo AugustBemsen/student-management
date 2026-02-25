@@ -1,5 +1,6 @@
-import { GetServerSideProps, InferGetServerSidePropsType } from "next";
-import { Heading, Text, Button } from "@chakra-ui/react";
+import { type GetServerSideProps, type InferGetServerSidePropsType } from "next";
+import { Heading, Text, Button, VStack, Box } from "@chakra-ui/react";
+import { ArrowBackIcon } from "@chakra-ui/icons";
 import NextLink from "next/link";
 import Layout from "@/components/Layout";
 import StudentForm from "@/components/StudentForm";
@@ -26,16 +27,20 @@ export default function EditStudentPage({
 }: InferGetServerSidePropsType<typeof getServerSideProps>) {
   return (
     <Layout title={`Edit ${student.name} | Student Management`}>
-      <Button as={NextLink} href={`/students/${student.id}`} variant="ghost" size="sm" mb={4}>
-        &larr; Back to Profile
-      </Button>
-      <Heading size="lg" mb={2}>
-        Edit Student
-      </Heading>
-      <Text color="gray.500" mb={6}>
-        Update the information for {student.name}.
-      </Text>
-      <StudentForm initialData={student} isEdit />
+      <VStack align="stretch" spacing={5} className="dashboard-reveal">
+        <Button as={NextLink} href={`/students/${student.id}`} leftIcon={<ArrowBackIcon />} variant="ghost" size="sm" w="fit-content">
+          Back to Profile
+        </Button>
+
+        <Box>
+          <Heading size="lg" color="gray.800">Edit Student</Heading>
+          <Text color="gray.600" mt={1}>
+            Update record for {student.name}.
+          </Text>
+        </Box>
+
+        <StudentForm initialData={student} isEdit />
+      </VStack>
     </Layout>
   );
 }

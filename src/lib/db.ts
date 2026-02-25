@@ -8,6 +8,7 @@
 
 import { v4 as uuidv4 } from "uuid";
 import type { Student, CreateStudentInput, UpdateStudentInput } from "@/types/student";
+import type { GpaFilter } from "@/lib/majors";
 
 const students: Map<string, Student> = new Map();
 
@@ -85,13 +86,27 @@ export const db = {
     return students.delete(id);
   },
 
-  search(query: string): Student[] {
-    const lowerQuery = query.toLowerCase();
-    return Array.from(students.values()).filter(
-      (s) =>
-        s.name.toLowerCase().includes(lowerQuery) ||
-        s.major.toLowerCase().includes(lowerQuery) ||
-        s.gpa.toString().includes(lowerQuery)
-    );
+  search(filters: { query?: string; major?: string; gpaFilter?: GpaFilter }): Student[] {
+    const lowerQuery = filters.query?.trim().toLowerCase() ?? "";
+    const major = filters.major?.trim() ?? "";
+    const gpaFilter = filters.gpaFilter ?? "all";
+
+    return Array.from(students.values()).filter((student) => {
+      const queryMatch =
+        !lowerQuery ||
+        student.name.toLowerCase().includes(lowerQuery) ||
+        student.major.toLowerCase().includes(lowerQuery) ||
+        student.gpa.toString().includes(lowerQuery);
+
+      const majorMatch = !major || student.major === major;
+
+      const gpaMatch =
+        gpaFilter === "all" ||
+        (gpaFilter === "high" && student.gpa >= 3.7) ||
+        (gpaFilter === "mid" && student.gpa >= 3.0 && student.gpa < 3.7) ||
+        (gpaFilter === "low" && student.gpa < 3.0);
+
+      return queryMatch && majorMatch && gpaMatch;
+    });
   },
 };

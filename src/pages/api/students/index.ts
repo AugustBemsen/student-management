@@ -1,7 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { db } from "@/lib/db";
-import { validateStudentForm, hasErrors, formDataToStudentInput } from "@/lib/validation";
-import type { Student, StudentFormData } from "@/types/student";
+import {
+  formToStudentInput,
+  studentFormSchema,
+  zodErrorsToFieldErrors,
+} from "@/lib/validation";
+import { GPA_FILTERS } from "@/lib/majors";
+import type { GpaFilter } from "@/lib/majors";
+import type { Student } from "@/types/student";
 
 type ApiResponse =
   | Student[]
@@ -24,24 +30,33 @@ export default function handler(
   }
 }
 
-function handleGet(_req: NextApiRequest, res: NextApiResponse<Student[]>) {
-  const students = db.getAll();
+function handleGet(req: NextApiRequest, res: NextApiResponse<Student[]>) {
+  const query = typeof req.query.q === "string" ? req.query.q : "";
+  const major = typeof req.query.major === "string" ? req.query.major : "";
+  const gpaFilterCandidate = typeof req.query.gpaFilter === "string" ? req.query.gpaFilter : "all";
+  const gpaFilterValues = new Set<GpaFilter>(GPA_FILTERS.map((filter) => filter.value));
+  const gpaFilter = gpaFilterValues.has(gpaFilterCandidate as GpaFilter)
+    ? (gpaFilterCandidate as GpaFilter)
+    : "all";
+
+  const students =
+    query || major || gpaFilter !== "all"
+      ? db.search({ query, major, gpaFilter })
+      : db.getAll();
   return res.status(200).json(students);
 }
 
 function handlePost(
   req: NextApiRequest,
-  res: NextApiResponse<Student | { errors: Record<string, string> } | { error: string }>
+  res: NextApiResponse<Student | { errors: Record<string, string> }>
 ) {
-  const body = req.body as StudentFormData;
+  const parsed = studentFormSchema.safeParse(req.body);
 
-  // Server-side validation
-  const errors = validateStudentForm(body);
-  if (hasErrors(errors)) {
-    return res.status(400).json({ errors: errors as Record<string, string> });
+  if (!parsed.success) {
+    return res.status(400).json({ errors: zodErrorsToFieldErrors(parsed.error) });
   }
 
-  const input = formDataToStudentInput(body);
+  const input = formToStudentInput(parsed.data);
   const student = db.create(input);
   return res.status(201).json(student);
 }

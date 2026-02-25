@@ -3,31 +3,20 @@
  * Single source of truth for all student-related data structures.
  */
 
+import type { StudentFormInput, StudentInput } from "@/lib/validation";
+
 export interface Student {
   id: string;
   name: string;
   registrationNumber: string;
   major: string;
-  dob: string; // ISO date string (YYYY-MM-DD)
+  dob: string;
   gpa: number;
 }
 
-export type CreateStudentInput = Omit<Student, "id">;
+export type CreateStudentInput = StudentInput;
 export type UpdateStudentInput = Partial<CreateStudentInput>;
 
-export interface StudentFormData {
-  name: string;
-  registrationNumber: string;
-  major: string;
-  dob: string;
-  gpa: string; // String for form handling, parsed to number on submission
-}
+export type StudentFormData = StudentFormInput;
 
-export type ValidationErrors = {
-  [key: string]: string | undefined;
-  name?: string;
-  registrationNumber?: string;
-  major?: string;
-  dob?: string;
-  gpa?: string;
-};
+export type ValidationErrors = Partial<Record<keyof StudentFormData, string>>;

@@ -1,17 +1,26 @@
-import { Heading, Text } from "@chakra-ui/react";
+import { Heading, Text, VStack, Button, Box } from "@chakra-ui/react";
+import { ArrowBackIcon } from "@chakra-ui/icons";
+import NextLink from "next/link";
 import Layout from "@/components/Layout";
 import StudentForm from "@/components/StudentForm";
 
 export default function NewStudentPage() {
   return (
     <Layout title="Add Student | Student Management">
-      <Heading size="lg" mb={2}>
-        Add New Student
-      </Heading>
-      <Text color="gray.500" mb={6}>
-        Fill in the details below to add a new student record.
-      </Text>
-      <StudentForm />
+      <VStack align="stretch" spacing={5} className="dashboard-reveal">
+        <Button as={NextLink} href="/students" leftIcon={<ArrowBackIcon />} variant="ghost" size="sm" w="fit-content">
+          Back to Students
+        </Button>
+
+        <Box>
+          <Heading size="lg" color="gray.800">Create Student</Heading>
+          <Text color="gray.600" mt={1}>
+            Add a new student profile to the system.
+          </Text>
+        </Box>
+
+        <StudentForm />
+      </VStack>
     </Layout>
   );
 }

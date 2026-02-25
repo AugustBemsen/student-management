@@ -1,4 +1,5 @@
-import { GetServerSideProps, InferGetServerSidePropsType } from "next";
+import { type ReactNode, useRef, useState } from "react";
+import { type GetServerSideProps, type InferGetServerSidePropsType } from "next";
 import { useRouter } from "next/router";
 import NextLink from "next/link";
 import {
@@ -18,8 +19,12 @@ import {
   AlertDialogContent,
   AlertDialogOverlay,
   useDisclosure,
+  Stat,
+  StatLabel,
+  StatNumber,
+  Divider,
 } from "@chakra-ui/react";
-import { useRef, useState } from "react";
+import { ArrowBackIcon } from "@chakra-ui/icons";
 import Layout from "@/components/Layout";
 import { db } from "@/lib/db";
 import type { Student } from "@/types/student";
@@ -51,27 +56,27 @@ export default function StudentDetailPage({
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/students/${student.id}`, {
+      const response = await fetch(`/api/students/${student.id}`, {
         method: "DELETE",
       });
 
-      if (!res.ok) {
+      if (!response.ok) {
         throw new Error("Failed to delete student");
       }
 
       toast({
         title: "Student deleted",
-        description: `${student.name} has been removed.`,
+        description: `${student.name} has been removed from the system.`,
         status: "success",
         duration: 3000,
         isClosable: true,
       });
 
-      router.push("/students");
-    } catch (err) {
+      await router.push("/students");
+    } catch (error) {
       toast({
         title: "Error",
-        description: err instanceof Error ? err.message : "Failed to delete student.",
+        description: error instanceof Error ? error.message : "Failed to delete student.",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -82,49 +87,28 @@ export default function StudentDetailPage({
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
-
-  const getGpaBadgeColor = (gpa: number): string => {
-    if (gpa >= 3.7) return "green";
-    if (gpa >= 3.0) return "blue";
-    if (gpa >= 2.0) return "yellow";
-    return "red";
-  };
-
   return (
     <Layout title={`${student.name} | Student Management`}>
-      <Box mb={6}>
+      <VStack align="stretch" spacing={5} className="dashboard-reveal">
         <Button
           as={NextLink}
           href="/students"
+          leftIcon={<ArrowBackIcon />}
           variant="ghost"
           size="sm"
-          mb={4}
+          w="fit-content"
         >
-          &larr; Back to Students
+          Back to Students
         </Button>
 
-        <Box bg="white" p={8} borderRadius="lg" shadow="sm">
+        <Box bg="white" p={{ base: 5, md: 8 }} borderRadius="xl" border="1px solid" borderColor="gray.200" boxShadow="sm">
           <HStack justify="space-between" align="start" mb={6} flexWrap="wrap" gap={4}>
             <VStack align="start" spacing={1}>
-              <Heading size="lg">{student.name}</Heading>
-              <Text color="gray.500" fontFamily="mono">
-                {student.registrationNumber}
-              </Text>
+              <Heading size="lg" color="gray.800">{student.name}</Heading>
+              <Text color="gray.500" fontFamily="mono">{student.registrationNumber}</Text>
             </VStack>
             <HStack spacing={3}>
-              <Button
-                as={NextLink}
-                href={`/students/${student.id}/edit`}
-                colorScheme="blue"
-                variant="outline"
-              >
+              <Button as={NextLink} href={`/students/${student.id}/edit`} variant="outline">
                 Edit
               </Button>
               <Button colorScheme="red" variant="outline" onClick={onOpen}>
@@ -133,23 +117,21 @@ export default function StudentDetailPage({
             </HStack>
           </HStack>
 
-          <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
-            <InfoField label="Major" value={student.major} />
-            <InfoField label="Date of Birth" value={formatDate(student.dob)} />
-            <InfoField
+          <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={6}>
+            <StatCard label="Major" value={student.major} />
+            <StatCard label="Date of Birth" value={formatDate(student.dob)} />
+            <StatCard
               label="GPA"
-              value={
-                <Badge colorScheme={getGpaBadgeColor(student.gpa)} fontSize="md" px={3} py={1}>
-                  {student.gpa.toFixed(2)}
-                </Badge>
-              }
+              value={<Badge colorScheme={getGpaBadgeColor(student.gpa)} fontSize="md" px={3} py={1}>{student.gpa.toFixed(2)}</Badge>}
             />
-            <InfoField label="Student ID" value={student.id} />
           </SimpleGrid>
-        </Box>
-      </Box>
 
-      {/* Delete Confirmation Dialog */}
+          <Divider my={4} />
+
+          <InfoField label="Student ID" value={student.id} />
+        </Box>
+      </VStack>
+
       <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={onClose}>
         <AlertDialogOverlay>
           <AlertDialogContent>
@@ -157,21 +139,11 @@ export default function StudentDetailPage({
               Delete Student
             </AlertDialogHeader>
             <AlertDialogBody>
-              Are you sure you want to delete <strong>{student.name}</strong>? This action cannot be
-              undone.
+              Are you sure you want to delete <strong>{student.name}</strong>? This action cannot be undone.
             </AlertDialogBody>
             <AlertDialogFooter>
-              <Button ref={cancelRef} onClick={onClose}>
-                Cancel
-              </Button>
-              <Button
-                colorScheme="red"
-                onClick={handleDelete}
-                isLoading={isDeleting}
-                ml={3}
-              >
-                Delete
-              </Button>
+              <Button ref={cancelRef} onClick={onClose}>Cancel</Button>
+              <Button colorScheme="red" onClick={handleDelete} isLoading={isDeleting} ml={3}>Delete</Button>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialogOverlay>
@@ -180,13 +152,37 @@ export default function StudentDetailPage({
   );
 }
 
-function InfoField({ label, value }: { label: string; value: React.ReactNode }) {
+function StatCard({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <Stat border="1px solid" borderColor="gray.200" borderRadius="lg" p={4} bg="gray.50">
+      <StatLabel color="gray.500">{label}</StatLabel>
+      <StatNumber fontSize="lg" color="gray.800">{value}</StatNumber>
+    </Stat>
+  );
+}
+
+function InfoField({ label, value }: { label: string; value: string }) {
   return (
     <Box>
       <Text fontSize="sm" fontWeight="semibold" color="gray.500" textTransform="uppercase" mb={1}>
         {label}
       </Text>
-      {typeof value === "string" ? <Text fontSize="lg">{value}</Text> : value}
+      <Text fontSize="md" fontFamily="mono" color="gray.800">{value}</Text>
     </Box>
   );
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function getGpaBadgeColor(gpa: number): string {
+  if (gpa >= 3.7) return "green";
+  if (gpa >= 3.0) return "blue";
+  if (gpa >= 2.0) return "yellow";
+  return "red";
 }
