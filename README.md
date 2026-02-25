@@ -1,40 +1,122 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Student Information Management System
+
+A full-stack Student Information Management System built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **Chakra UI**. Supports full CRUD operations for managing student records with server-side rendering, API routes, form validation, and search/filter capabilities.
+
+## Tech Stack
+
+- **Framework:** Next.js 14 (Pages Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS + Chakra UI v2
+- **Data Layer:** In-memory database (Map-based)
+- **Rendering:** Server-Side Rendering (SSR) via `getServerSideProps`
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ installed
+- npm (comes with Node.js)
+
+### Installation
 
 ```bash
+# Clone the repository
+git clone <repo-url>
+cd student-management
+
+# Install dependencies
+npm install
+
+# Start the development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) — you'll be redirected to the student list page.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+```bash
+npm run build
+npm start
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```
+src/
+├── components/
+│   ├── Layout.tsx          # Shared layout with navigation
+│   ├── SearchBar.tsx       # Reusable search/filter component
+│   └── StudentForm.tsx     # Reusable form for add/edit operations
+├── lib/
+│   ├── db.ts               # In-memory database with CRUD operations
+│   └── validation.ts       # Shared validation logic (client + server)
+├── pages/
+│   ├── api/
+│   │   └── students/
+│   │       ├── index.ts    # GET /api/students, POST /api/students
+│   │       └── [id].ts     # GET/PUT/DELETE /api/students/:id
+│   ├── students/
+│   │   ├── index.tsx       # Student list page (SSR)
+│   │   ├── new.tsx         # Add student form page
+│   │   └── [id]/
+│   │       ├── index.tsx   # Student detail page (SSR)
+│   │       └── edit.tsx    # Edit student form page (SSR)
+│   ├── _app.tsx            # App wrapper with ChakraProvider
+│   └── index.tsx           # Root redirect to /students
+├── types/
+│   └── student.ts          # TypeScript type definitions
+└── styles/
+    └── globals.css         # Tailwind CSS imports
+```
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+### Core Functionality
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Student List (`/students`)** — Displays all students in a table with name, registration number, major, and GPA. Each student links to their detail page.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+2. **Student Detail (`/students/[id]`)** — Shows the full student profile (name, registration number, major, date of birth, GPA). Includes edit and delete actions with a confirmation dialog for deletion.
 
-## Deploy on Vercel
+3. **Add Student (`/students/new`)** — Form to create a new student record with client-side and server-side validation.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. **Edit Student (`/students/[id]/edit`)** — Pre-populated form for updating an existing student's information.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+5. **Delete Student** — Available on the detail page with a confirmation dialog to prevent accidental deletions.
+
+### API Endpoints
+
+| Method   | Endpoint              | Description                |
+| -------- | --------------------- | -------------------------- |
+| `GET`    | `/api/students`       | Fetch all students         |
+| `POST`   | `/api/students`       | Add a new student          |
+| `GET`    | `/api/students/[id]`  | Fetch a single student     |
+| `PUT`    | `/api/students/[id]`  | Update a student's details |
+| `DELETE` | `/api/students/[id]`  | Delete a student           |
+
+### Bonus Features
+
+- **Search/Filter** — Real-time client-side filtering by name, major, or GPA on the student list page.
+- **Form Validation** — Both client-side (instant feedback) and server-side (API-level) validation for all form fields including required fields, valid GPA range (0.0–4.0), valid date, and registration number format.
+
+## Development Approach
+
+### Architecture Decisions
+
+- **Pages Router with SSR** — Used `getServerSideProps` for the student list and detail pages to ensure fresh data on every request, critical for a data management system.
+- **Separation of Concerns** — Database logic (`lib/db.ts`), validation (`lib/validation.ts`), types (`types/student.ts`), UI components (`components/`), and pages are all cleanly separated.
+- **Shared Validation** — The same validation function runs on both client and server to ensure consistency and prevent invalid data even if client validation is bypassed.
+- **In-Memory Database** — Uses a `Map`-based store seeded with sample data. Easily replaceable with a real database by swapping the `db` module.
+- **Reusable Components** — `StudentForm` handles both add and edit modes via props, avoiding code duplication. `Layout` provides consistent navigation across all pages.
+
+### Design Patterns
+
+- **Single Responsibility** — Each module has one clear purpose.
+- **DRY (Don't Repeat Yourself)** — Shared form component, shared validation, shared types.
+- **Type Safety** — Full TypeScript coverage with strict mode enabled.
+- **Optimistic UX** — Toast notifications for success/error states, loading indicators on form submission, confirmation dialogs for destructive actions.
+
+## Notes
+
+- The in-memory database resets when the server restarts. This is by design for the scope of this exercise.
+- The app is pre-seeded with 5 sample student records for demonstration purposes.
