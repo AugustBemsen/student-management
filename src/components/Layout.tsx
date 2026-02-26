@@ -1,18 +1,21 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
   Box,
+  Button,
   Container,
   Flex,
   Heading,
-  Link as ChakraLink,
   HStack,
-  Button,
-  IconButton,
-  VStack,
-  Collapse,
+  Link as ChakraLink,
   useDisclosure,
 } from "@chakra-ui/react";
-import { HamburgerIcon, CloseIcon } from "@chakra-ui/icons";
+import { ArrowForwardIcon } from "@chakra-ui/icons";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
 import Head from "next/head";
@@ -25,13 +28,10 @@ interface LayoutProps {
 export default function Layout({ children, title = "Student Management System" }: LayoutProps) {
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const { isOpen, onToggle, onClose } = useDisclosure();
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    onClose();
-  }, [onClose, router.asPath]);
-
-  const handleLogout = async () => {
+  const performLogout = async () => {
     setIsLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -41,6 +41,7 @@ export default function Layout({ children, title = "Student Management System" }
       window.location.href = "/";
     } finally {
       setIsLoggingOut(false);
+      onClose();
     }
   };
 
@@ -78,7 +79,7 @@ export default function Layout({ children, title = "Student Management System" }
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={handleLogout}
+                  onClick={onOpen}
                   isLoading={isLoggingOut}
                   loadingText="Signing out..."
                   size="sm"
@@ -87,36 +88,18 @@ export default function Layout({ children, title = "Student Management System" }
                 </Button>
               </HStack>
 
-              {/* Mobile hamburger */}
-              <IconButton
-                aria-label="Toggle menu"
-                icon={isOpen ? <CloseIcon boxSize={3} /> : <HamburgerIcon boxSize={5} />}
+              <Button
                 variant="ghost"
-                display={{ base: "inline-flex", md: "none" }}
-                aria-expanded={isOpen}
-                onClick={onToggle}
                 size="sm"
-              />
+                leftIcon={<ArrowForwardIcon />}
+                display={{ base: "inline-flex", md: "none" }}
+                onClick={onOpen}
+                isLoading={isLoggingOut}
+                loadingText="Logging out..."
+              >
+                Logout
+              </Button>
             </Flex>
-
-            {/* Mobile dropdown menu */}
-            <Collapse in={isOpen} animateOpacity>
-              <VStack align="stretch" spacing={2} pt={3} pb={1} display={{ base: "flex", md: "none" }}>
-                <Button as={NextLink} href="/students/new" colorScheme="blue" size="sm" w="full" onClick={onClose}>
-                  Add Student
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleLogout}
-                  isLoading={isLoggingOut}
-                  loadingText="Signing out..."
-                  size="sm"
-                  w="full"
-                >
-                  Sign Out
-                </Button>
-              </VStack>
-            </Collapse>
           </Container>
         </Box>
 
@@ -124,6 +107,25 @@ export default function Layout({ children, title = "Student Management System" }
           {children}
         </Container>
       </Box>
+
+      <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={onClose} isCentered>
+        <AlertDialogOverlay>
+          <AlertDialogContent mx={4}>
+            <AlertDialogHeader>Sign Out</AlertDialogHeader>
+            <AlertDialogBody>
+              Are you sure you want to sign out?
+            </AlertDialogBody>
+            <AlertDialogFooter>
+              <Button ref={cancelRef} onClick={onClose}>
+                Cancel
+              </Button>
+              <Button colorScheme="red" ml={3} onClick={performLogout} isLoading={isLoggingOut}>
+                Sign Out
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </>
   );
 }

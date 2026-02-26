@@ -185,6 +185,16 @@ export default function StudentListPage({
           <Text mt={1} className="text-gray-500">
             Track records, filter quickly, and manage each student profile.
           </Text>
+          <Button
+            as={NextLink}
+            href="/students/new"
+            colorScheme="blue"
+            size="sm"
+            mt={4}
+            display={{ base: "inline-flex", md: "none" }}
+          >
+            Add Student
+          </Button>
         </Box>
 
         <Grid templateColumns={{ base: "1fr", md: "repeat(3, minmax(0, 1fr))" }} gap={4}>
@@ -314,7 +324,7 @@ export default function StudentListPage({
         </Box>
       </VStack>
 
-      <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={closeDelete}>
+      <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={closeDelete} isCentered>
         <AlertDialogOverlay>
           <AlertDialogContent mx={4}>
             <AlertDialogHeader>Delete Student</AlertDialogHeader>

@@ -58,9 +58,13 @@ const seedData: Student[] = [
 
 seedData.forEach((s) => students.set(s.id, s));
 
+function newestFirst(data: Student[]): Student[] {
+  return [...data].reverse();
+}
+
 export const db = {
   getAll(): Student[] {
-    return Array.from(students.values());
+    return newestFirst(Array.from(students.values()));
   },
 
   getById(id: string): Student | undefined {
@@ -91,7 +95,7 @@ export const db = {
     const major = filters.major?.trim() ?? "";
     const gpaFilter = filters.gpaFilter ?? "all";
 
-    return Array.from(students.values()).filter((student) => {
+    const filtered = Array.from(students.values()).filter((student) => {
       const queryMatch =
         !lowerQuery ||
         student.name.toLowerCase().includes(lowerQuery) ||
@@ -108,5 +112,7 @@ export const db = {
 
       return queryMatch && majorMatch && gpaMatch;
     });
+
+    return newestFirst(filtered);
   },
 };
