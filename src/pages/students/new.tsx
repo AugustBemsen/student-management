@@ -1,8 +1,14 @@
+import type { GetServerSideProps } from "next";
 import { Heading, Text, VStack, Button, Box } from "@chakra-ui/react";
 import { ArrowBackIcon } from "@chakra-ui/icons";
 import NextLink from "next/link";
 import Layout from "@/components/Layout";
 import StudentForm from "@/components/StudentForm";
+import { withAuth } from "@/lib/auth";
+
+export const getServerSideProps: GetServerSideProps = withAuth(async () => {
+  return { props: {} };
+});
 
 export default function NewStudentPage() {
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type GetServerSideProps, type InferGetServerSidePropsType } from "next";
 import NextLink from "next/link";
+import { withAuth } from "@/lib/auth";
 import {
   AlertDialog,
   AlertDialogBody,
@@ -45,10 +46,10 @@ interface StudentListProps {
   students: Student[];
 }
 
-export const getServerSideProps: GetServerSideProps<StudentListProps> = async () => {
+export const getServerSideProps: GetServerSideProps<StudentListProps> = withAuth(async () => {
   const students = db.getAll();
   return { props: { students } };
-};
+});
 
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);

@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Box,
   Container,
@@ -9,6 +9,7 @@ import {
   Button,
 } from "@chakra-ui/react";
 import NextLink from "next/link";
+import { useRouter } from "next/router";
 import Head from "next/head";
 
 interface LayoutProps {
@@ -17,6 +18,19 @@ interface LayoutProps {
 }
 
 export default function Layout({ children, title = "Student Management System" }: LayoutProps) {
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      await router.push("/");
+    } catch {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <>
       <Head>
@@ -58,9 +72,20 @@ export default function Layout({ children, title = "Student Management System" }
                 </HStack>
               </ChakraLink>
 
-              <Button as={NextLink} href="/students/new" colorScheme="blue">
-                Add Student
-              </Button>
+              <HStack spacing={3}>
+                <Button as={NextLink} href="/students/new" colorScheme="blue">
+                  Add Student
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleLogout}
+                  isLoading={isLoggingOut}
+                  loadingText="Signing out..."
+                  size="md"
+                >
+                  Sign Out
+                </Button>
+              </HStack>
             </Flex>
           </Container>
         </Box>

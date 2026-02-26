@@ -4,6 +4,7 @@ import { ArrowBackIcon } from "@chakra-ui/icons";
 import NextLink from "next/link";
 import Layout from "@/components/Layout";
 import StudentForm from "@/components/StudentForm";
+import { withAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import type { Student } from "@/types/student";
 
@@ -11,7 +12,7 @@ interface EditStudentProps {
   student: Student;
 }
 
-export const getServerSideProps: GetServerSideProps<EditStudentProps> = async (context) => {
+export const getServerSideProps: GetServerSideProps<EditStudentProps> = withAuth(async (context) => {
   const { id } = context.params as { id: string };
   const student = db.getById(id);
 
@@ -20,7 +21,7 @@ export const getServerSideProps: GetServerSideProps<EditStudentProps> = async (c
   }
 
   return { props: { student } };
-};
+});
 
 export default function EditStudentPage({
   student,

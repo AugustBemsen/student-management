@@ -8,6 +8,8 @@ A full-stack Student Information Management System built with **Next.js (Pages R
 - **Language:** TypeScript (strict config)
 - **Styling:** Chakra UI + Tailwind CSS
 - **Forms/Validation:** React Hook Form + Zod (shared client/server schema)
+- **Authentication:** iron-session (cookie-based sessions)
+- **Testing:** Jest + ts-jest
 - **Data Layer:** In-memory database (`Map`-based)
 - **Rendering:** SSR via `getServerSideProps`
 
@@ -24,6 +26,46 @@ Build and production run:
 yarn build
 yarn start
 ```
+
+## Authentication
+
+The app uses cookie-based authentication with `iron-session`. The login page is the root route (`/`).
+
+**Demo Credentials:**
+
+| Role    | Username  | Password     |
+|---------|-----------|--------------|
+| Admin   | `admin`   | `admin123`   |
+| Teacher | `teacher` | `teacher123` |
+
+- All `/students/*` pages and API routes are protected.
+- Unauthenticated users are redirected to the login page.
+- Sessions are stored in encrypted HTTP-only cookies.
+- Sign out is available from the navigation bar.
+
+### Auth API Routes
+
+- `POST /api/auth/login` — Authenticate with username/password.
+- `POST /api/auth/logout` — Destroy the session.
+
+## Testing
+
+Run the full test suite:
+
+```bash
+npx jest --no-watchman
+```
+
+**Test suites (58 tests total):**
+
+| Suite | File | Tests | Description |
+|-------|------|-------|-------------|
+| Validation | `src/__tests__/validation.test.ts` | 23 | Zod schema validation for student forms and API input |
+| Database | `src/__tests__/db.test.ts` | — | CRUD operations, search, and filtering on in-memory DB |
+| API | `src/__tests__/api-students.test.ts` | — | Student API endpoint handlers (GET, POST, PUT, DELETE) |
+| Auth | `src/__tests__/auth.test.ts` | — | Credential validation and demo user verification |
+
+Mocks are provided for `uuid` and `iron-session` to avoid ESM/module issues in Jest.
 
 ## Implemented Requirements
 
@@ -52,11 +94,11 @@ yarn start
 - Available on detail page with confirmation dialog.
 
 5. **API Routes**
-- `GET /api/students`
-- `POST /api/students`
-- `GET /api/students/[id]`
-- `PUT /api/students/[id]`
-- `DELETE /api/students/[id]`
+- `GET /api/students` — List/search students
+- `POST /api/students` — Create a student
+- `GET /api/students/[id]` — Get student by ID
+- `PUT /api/students/[id]` — Update student
+- `DELETE /api/students/[id]` — Delete student
 
 6. **Database Integration**
 - In-memory database in `src/lib/db.ts` with seeded sample data.
@@ -68,12 +110,18 @@ yarn start
 
 ## Bonus Implemented
 
+- **Authentication:** Cookie-based login/logout with iron-session and protected routes.
+- **Unit Tests:** 58 tests across validation, database, API, and auth modules.
 - **Search/Filter:** Debounced, API-backed search on student list.
 - **Form Validation:** Shared Zod schema used on both client and server.
 - **Dashboard UX polish:** Modernized layout, stat cards, gradients, and responsive improvements.
 
 ## Architecture Notes
 
+- `src/lib/auth.ts`
+  - Session management with `getSession()` and `getSSRSession()`.
+  - `withAuth()` HOF wraps `getServerSideProps` to protect pages.
+  - `validateCredentials()` checks against hardcoded demo users.
 - `src/lib/validation.ts`
   - `studentFormSchema` for form payload validation.
   - `studentInputSchema` for normalized server input.
@@ -85,9 +133,5 @@ yarn start
 
 ## Verification
 
-Executed in this environment:
-
-- `yarn lint` ✅
 - `yarn build` ✅
-
-Note: `react-doctor` could not run due blocked npm registry access in this environment.
+- `npx jest --no-watchman` ✅ (58 tests passing)

@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 import { type GetServerSideProps, type InferGetServerSidePropsType } from "next";
+import { withAuth } from "@/lib/auth";
 import { useRouter } from "next/router";
 import NextLink from "next/link";
 import {
@@ -33,7 +34,7 @@ interface StudentDetailProps {
   student: Student;
 }
 
-export const getServerSideProps: GetServerSideProps<StudentDetailProps> = async (context) => {
+export const getServerSideProps: GetServerSideProps<StudentDetailProps> = withAuth(async (context) => {
   const { id } = context.params as { id: string };
   const student = db.getById(id);
 
@@ -42,7 +43,7 @@ export const getServerSideProps: GetServerSideProps<StudentDetailProps> = async 
   }
 
   return { props: { student } };
-};
+});
 
 export default function StudentDetailPage({
   student,
