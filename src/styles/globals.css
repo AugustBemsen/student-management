@@ -22,6 +22,12 @@ body {
     var(--background);
 }
 
+@layer utilities {
+  .animate-fadeIn {
+    animation: fadeInUp 280ms ease-out;
+  }
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -31,8 +37,4 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.dashboard-reveal {
-  animation: fadeInUp 280ms ease-out;
 }

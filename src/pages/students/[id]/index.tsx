@@ -1,6 +1,7 @@
 import { type ReactNode, useRef, useState } from "react";
 import { type GetServerSideProps, type InferGetServerSidePropsType } from "next";
 import { withAuth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { useRouter } from "next/router";
 import NextLink from "next/link";
 import {
@@ -27,7 +28,6 @@ import {
 } from "@chakra-ui/react";
 import { ArrowBackIcon } from "@chakra-ui/icons";
 import Layout from "@/components/Layout";
-import { db } from "@/lib/db";
 import type { Student } from "@/types/student";
 
 interface StudentDetailProps {
@@ -61,9 +61,7 @@ export default function StudentDetailPage({
         method: "DELETE",
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to delete student");
-      }
+      if (!response.ok) throw new Error("Failed to delete student");
 
       toast({
         title: "Student deleted",
@@ -90,29 +88,29 @@ export default function StudentDetailPage({
 
   return (
     <Layout title={`${student.name} | Student Management`}>
-      <VStack align="stretch" spacing={5} className="dashboard-reveal">
+      <VStack align="stretch" spacing={5} className="animate-fadeIn">
         <Button
           as={NextLink}
           href="/students"
           leftIcon={<ArrowBackIcon />}
           variant="ghost"
           size="sm"
-          w="fit-content"
+          className="w-fit"
         >
           Back to Students
         </Button>
 
-        <Box bg="white" p={{ base: 5, md: 8 }} borderRadius="xl" border="1px solid" borderColor="gray.200" boxShadow="sm">
-          <HStack justify="space-between" align="start" mb={6} flexWrap="wrap" gap={4}>
+        <Box className="rounded-xl border border-gray-200 bg-white shadow-sm" p={{ base: 5, md: 8 }}>
+          <HStack justify="space-between" align="start" mb={6} className="flex-wrap gap-4">
             <VStack align="start" spacing={1}>
-              <Heading size="lg" color="gray.800">{student.name}</Heading>
-              <Text color="gray.500" fontFamily="mono">{student.registrationNumber}</Text>
+              <Heading size={{ base: "md", md: "lg" }} className="text-gray-800">{student.name}</Heading>
+              <Text className="font-mono text-gray-500 text-xs md:text-sm">{student.registrationNumber}</Text>
             </VStack>
-            <HStack spacing={3}>
-              <Button as={NextLink} href={`/students/${student.id}/edit`} variant="outline">
+            <HStack spacing={3} className="flex-wrap">
+              <Button as={NextLink} href={`/students/${student.id}/edit`} variant="outline" size={{ base: "sm", md: "md" }}>
                 Edit
               </Button>
-              <Button colorScheme="red" variant="outline" onClick={onOpen}>
+              <Button colorScheme="red" variant="outline" onClick={onOpen} size={{ base: "sm", md: "md" }}>
                 Delete
               </Button>
             </HStack>
@@ -123,19 +121,22 @@ export default function StudentDetailPage({
             <StatCard label="Date of Birth" value={formatDate(student.dob)} />
             <StatCard
               label="GPA"
-              value={<Badge colorScheme={getGpaBadgeColor(student.gpa)} fontSize="md" px={3} py={1}>{student.gpa.toFixed(2)}</Badge>}
+              value={<Badge colorScheme={getGpaBadgeColor(student.gpa)} className="text-base px-3 py-1">{student.gpa.toFixed(2)}</Badge>}
             />
           </SimpleGrid>
 
           <Divider my={4} />
 
-          <InfoField label="Student ID" value={student.id} />
+          <Box>
+            <Text className="text-sm font-semibold text-gray-500 uppercase mb-1">Student ID</Text>
+            <Text className="font-mono text-gray-800">{student.id}</Text>
+          </Box>
         </Box>
       </VStack>
 
       <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={onClose}>
         <AlertDialogOverlay>
-          <AlertDialogContent>
+          <AlertDialogContent mx={4}>
             <AlertDialogHeader fontSize="lg" fontWeight="bold">
               Delete Student
             </AlertDialogHeader>
@@ -155,21 +156,10 @@ export default function StudentDetailPage({
 
 function StatCard({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <Stat border="1px solid" borderColor="gray.200" borderRadius="lg" p={4} bg="gray.50">
-      <StatLabel color="gray.500">{label}</StatLabel>
-      <StatNumber fontSize="lg" color="gray.800">{value}</StatNumber>
+    <Stat className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+      <StatLabel className="text-gray-500">{label}</StatLabel>
+      <StatNumber className="text-lg text-gray-800">{value}</StatNumber>
     </Stat>
-  );
-}
-
-function InfoField({ label, value }: { label: string; value: string }) {
-  return (
-    <Box>
-      <Text fontSize="sm" fontWeight="semibold" color="gray.500" textTransform="uppercase" mb={1}>
-        {label}
-      </Text>
-      <Text fontSize="md" fontFamily="mono" color="gray.800">{value}</Text>
-    </Box>
   );
 }
 

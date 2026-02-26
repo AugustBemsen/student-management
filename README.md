@@ -1,17 +1,16 @@
 # Student Information Management System
 
-A full-stack Student Information Management System built with **Next.js (Pages Router)**, **TypeScript**, **Tailwind CSS**, and **Chakra UI**.
+A Next.js (Pages Router) Student Information Management System for viewing, adding, editing, searching, and deleting student records.
 
-## Tech Stack
+## Stack
 
-- **Framework:** Next.js 14
-- **Language:** TypeScript (strict config)
-- **Styling:** Chakra UI + Tailwind CSS
-- **Forms/Validation:** React Hook Form + Zod (shared client/server schema)
-- **Authentication:** iron-session (cookie-based sessions)
-- **Testing:** Jest + ts-jest
-- **Data Layer:** In-memory database (`Map`-based)
-- **Rendering:** SSR via `getServerSideProps`
+- Next.js 14 (Pages Router)
+- TypeScript (strict)
+- Chakra UI + Tailwind CSS
+- React Hook Form + Zod
+- In-memory data store (`Map`)
+- Jest + ts-jest
+- Optional bonus auth: `iron-session`
 
 ## Setup
 
@@ -20,118 +19,122 @@ yarn install
 yarn dev
 ```
 
-Build and production run:
+Production:
 
 ```bash
 yarn build
 yarn start
 ```
 
-## Authentication
+## Requirement Checklist (Rubric Mapping)
 
-The app uses cookie-based authentication with `iron-session`. The login page is the root route (`/`).
+| Requirement | Status | Route(s) | File(s) |
+|---|---|---|---|
+| Student list page with name, registration number, major | Implemented | `/students` | `src/pages/students/index.tsx` |
+| Student detail dynamic route with full profile | Implemented | `/students/[id]` | `src/pages/students/[id]/index.tsx` |
+| SSR/SSG data fetching for student pages | Implemented (SSR) | `/students`, `/students/[id]`, `/students/new`, `/students/[id]/edit` | `getServerSideProps` in each page |
+| Add new student | Implemented | `/students/new` | `src/pages/students/new.tsx`, `src/components/StudentForm.tsx` |
+| Edit student | Implemented | `/students/[id]/edit` | `src/pages/students/[id]/edit.tsx`, `src/components/StudentForm.tsx` |
+| Delete student | Implemented | `/students/[id]` (+ list actions) | `src/pages/students/[id]/index.tsx`, `src/pages/students/index.tsx` |
+| API CRUD endpoints | Implemented | `/api/students`, `/api/students/[id]` | `src/pages/api/students/index.ts`, `src/pages/api/students/[id].ts` |
+| In-memory/local backend simulation | Implemented | N/A | `src/lib/db.ts` |
+| TypeScript + Tailwind + Chakra UI | Implemented | App-wide | `tsconfig.json`, `tailwind.config.ts`, `_app.tsx` |
 
-**Demo Credentials:**
+## API Contract
 
-| Role    | Username  | Password     |
-|---------|-----------|--------------|
-| Admin   | `admin`   | `admin123`   |
-| Teacher | `teacher` | `teacher123` |
+### `GET /api/students`
+- `200`: `Student[]`
+- `401`: `{ "error": "Unauthorized" }`
 
-- All `/students/*` pages and API routes are protected.
-- Unauthenticated users are redirected to the login page.
-- Sessions are stored in encrypted HTTP-only cookies.
-- Sign out is available from the navigation bar.
+Supports filters:
+- `q` (name/major/GPA search)
+- `major`
+- `gpaFilter` (`all | high | mid | low`)
 
-### Auth API Routes
+### `POST /api/students`
+- `201`: `Student`
+- `400`: `{ "errors": Record<string, string> }`
+- `401`: `{ "error": "Unauthorized" }`
 
-- `POST /api/auth/login` — Authenticate with username/password.
-- `POST /api/auth/logout` — Destroy the session.
+### `GET /api/students/[id]`
+- `200`: `Student`
+- `404`: `{ "error": "Student not found" }`
+- `401`: `{ "error": "Unauthorized" }`
 
-## Testing
+### `PUT /api/students/[id]`
+- `200`: `Student`
+- `400`: `{ "errors": Record<string, string> }`
+- `404`: `{ "error": "Student not found" }`
+- `401`: `{ "error": "Unauthorized" }`
 
-Run the full test suite:
+### `DELETE /api/students/[id]`
+- `200`: `{ "message": "Student deleted successfully" }`
+- `404`: `{ "error": "Student not found" }`
+- `401`: `{ "error": "Unauthorized" }`
 
-```bash
-npx jest --no-watchman
-```
+## Validation
 
-**Test suites (58 tests total):**
-
-| Suite | File | Tests | Description |
-|-------|------|-------|-------------|
-| Validation | `src/__tests__/validation.test.ts` | 23 | Zod schema validation for student forms and API input |
-| Database | `src/__tests__/db.test.ts` | — | CRUD operations, search, and filtering on in-memory DB |
-| API | `src/__tests__/api-students.test.ts` | — | Student API endpoint handlers (GET, POST, PUT, DELETE) |
-| Auth | `src/__tests__/auth.test.ts` | — | Credential validation and demo user verification |
-
-Mocks are provided for `uuid` and `iron-session` to avoid ESM/module issues in Jest.
-
-## Implemented Requirements
-
-1. **Student List Page (`/students`)**
-- Lists all students with name, registration number, major, and GPA.
-- Links each student to dynamic detail page.
-- Includes debounced search/filter (name, major, GPA) via API query.
-- Includes loading skeleton and empty states.
-
-2. **Dynamic Student Detail Page (`/students/[id]`)**
-- Displays full profile information:
-  - Name
-  - Registration Number
-  - Major
-  - Date of Birth
-  - GPA
-- Uses SSR (`getServerSideProps`).
-
-3. **Add/Edit Student**
-- `/students/new` for create.
-- `/students/[id]/edit` for updates.
-- Uses one reusable `StudentForm` component.
-- Uses `react-hook-form` with `zodResolver`.
-
-4. **Delete Student**
-- Available on detail page with confirmation dialog.
-
-5. **API Routes**
-- `GET /api/students` — List/search students
-- `POST /api/students` — Create a student
-- `GET /api/students/[id]` — Get student by ID
-- `PUT /api/students/[id]` — Update student
-- `DELETE /api/students/[id]` — Delete student
-
-6. **Database Integration**
-- In-memory database in `src/lib/db.ts` with seeded sample data.
-
-7. **TypeScript + Tailwind + Chakra UI**
-- TypeScript strict mode enabled with additional strict compiler checks.
-- Tailwind enabled via global stylesheet.
-- Chakra UI used for application UI and responsiveness.
-
-## Bonus Implemented
-
-- **Authentication:** Cookie-based login/logout with iron-session and protected routes.
-- **Unit Tests:** 58 tests across validation, database, API, and auth modules.
-- **Search/Filter:** Debounced, API-backed search on student list.
-- **Form Validation:** Shared Zod schema used on both client and server.
-- **Dashboard UX polish:** Modernized layout, stat cards, gradients, and responsive improvements.
-
-## Architecture Notes
-
-- `src/lib/auth.ts`
-  - Session management with `getSession()` and `getSSRSession()`.
-  - `withAuth()` HOF wraps `getServerSideProps` to protect pages.
-  - `validateCredentials()` checks against hardcoded demo users.
+Shared schema is used on client and server:
 - `src/lib/validation.ts`
-  - `studentFormSchema` for form payload validation.
-  - `studentInputSchema` for normalized server input.
-  - Shared parser/error mapping for API + UI consistency.
-- `src/pages/api/students/*`
-  - Server-side validation uses the same Zod schema as the form.
-- `src/pages/students/index.tsx`
-  - SSR initial data + debounced client search + skeleton/empty state rendering.
+
+Rules include:
+- Required fields
+- Valid major (from whitelist)
+- Date not in the future
+- GPA range `0.0 - 4.0`
+
+## System Design
+
+### Data Flow
+1. User interacts with Pages Router UI (`src/pages/students/*`).
+2. UI calls API routes (`src/pages/api/students/*`) for create/update/delete and filtered reads.
+3. API routes validate input with Zod and access in-memory DB (`src/lib/db.ts`).
+4. SSR pages (`getServerSideProps`) fetch initial page data on the server.
+
+### Auth Flow (Bonus)
+1. User signs in at `/` via `POST /api/auth/login`.
+2. Session cookie is created through `iron-session`.
+3. Protected student pages use `withAuth(...)` in `getServerSideProps`.
+4. Protected student API routes use `requireApiAuth(...)`.
+5. Logout destroys session via `POST /api/auth/logout`.
+
+### Module Boundaries
+- `src/pages`: routes and API handlers
+- `src/components`: reusable UI (layout, form, search)
+- `src/lib`: db/auth/validation/business helpers
+- `src/types`: domain typings
+- `src/__tests__`: unit tests for validation, db, api, auth
+
+## Bonus Features
+
+- Search/filter by name, major, and GPA bucket
+- Client and server form validation (shared Zod schema)
+- Unit tests for critical modules
+- Optional cookie-based authentication
+
+## Test Coverage
+
+- `src/__tests__/validation.test.ts`
+- `src/__tests__/db.test.ts`
+- `src/__tests__/api-students.test.ts`
+- `src/__tests__/auth.test.ts`
 
 ## Verification
 
-- `yarn build` ✅
-- `npx jest --no-watchman` ✅ (58 tests passing)
+Run these exact checks:
+
+```bash
+yarn test --no-watchman
+yarn lint
+yarn build
+```
+
+Expected:
+- All tests pass
+- No lint errors
+- Successful production build
+
+## Demo Credentials (Bonus Auth)
+
+- `admin / admin123`
+- `teacher / teacher123`

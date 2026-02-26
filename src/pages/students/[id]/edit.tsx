@@ -28,14 +28,14 @@ export default function EditStudentPage({
 }: InferGetServerSidePropsType<typeof getServerSideProps>) {
   return (
     <Layout title={`Edit ${student.name} | Student Management`}>
-      <VStack align="stretch" spacing={5} className="dashboard-reveal">
-        <Button as={NextLink} href={`/students/${student.id}`} leftIcon={<ArrowBackIcon />} variant="ghost" size="sm" w="fit-content">
+      <VStack align="stretch" spacing={5} className="animate-fadeIn">
+        <Button as={NextLink} href={`/students/${student.id}`} leftIcon={<ArrowBackIcon />} variant="ghost" size="sm" className="w-fit">
           Back to Profile
         </Button>
 
         <Box>
-          <Heading size="lg" color="gray.800">Edit Student</Heading>
-          <Text color="gray.600" mt={1}>
+          <Heading size="lg" className="text-gray-800">Edit Student</Heading>
+          <Text className="text-gray-500 mt-1">
             Update record for {student.name}.
           </Text>
         </Box>

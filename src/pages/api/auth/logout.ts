@@ -11,6 +11,6 @@ export default async function logoutHandler(
   }
 
   const session = await getSession(req, res);
-  session.destroy();
+  await session.destroy();
   return res.status(200).json({ success: true });
 }

@@ -39,6 +39,21 @@ export async function getSession(req: NextApiRequest, res: NextApiResponse): Pro
   return getIronSession<SessionData>(req, res, sessionOptions);
 }
 
+/** Enforce authentication for API routes */
+export async function requireApiAuth(
+  req: NextApiRequest,
+  res: NextApiResponse
+): Promise<boolean> {
+  const session = await getSession(req, res);
+
+  if (!session.user?.isLoggedIn) {
+    res.status(401).json({ error: "Unauthorized" });
+    return false;
+  }
+
+  return true;
+}
+
 /** Get the iron-session from a getServerSideProps context */
 export async function getSSRSession(context: GetServerSidePropsContext): Promise<IronSession<SessionData>> {
   return getIronSession<SessionData>(context.req, context.res, sessionOptions);

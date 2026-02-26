@@ -13,14 +13,14 @@ export const getServerSideProps: GetServerSideProps = withAuth(async () => {
 export default function NewStudentPage() {
   return (
     <Layout title="Add Student | Student Management">
-      <VStack align="stretch" spacing={5} className="dashboard-reveal">
-        <Button as={NextLink} href="/students" leftIcon={<ArrowBackIcon />} variant="ghost" size="sm" w="fit-content">
+      <VStack align="stretch" spacing={5} className="animate-fadeIn">
+        <Button as={NextLink} href="/students" leftIcon={<ArrowBackIcon />} variant="ghost" size="sm" className="w-fit">
           Back to Students
         </Button>
 
         <Box>
-          <Heading size="lg" color="gray.800">Create Student</Heading>
-          <Text color="gray.600" mt={1}>
+          <Heading size="lg" className="text-gray-800">Create Student</Heading>
+          <Text className="text-gray-500 mt-1">
             Add a new student profile to the system.
           </Text>
         </Box>

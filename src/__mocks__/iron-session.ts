@@ -7,8 +7,10 @@ export interface SessionOptions {
 }
 
 export async function getIronSession() {
+  const mockSessionUser = (globalThis as { __TEST_SESSION_USER?: unknown }).__TEST_SESSION_USER;
+
   return {
-    user: undefined,
+    user: mockSessionUser,
     save: async () => {},
     destroy: () => {},
   };

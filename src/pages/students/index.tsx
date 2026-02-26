@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type GetServerSideProps, type InferGetServerSidePropsType } from "next";
 import NextLink from "next/link";
 import { withAuth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import {
   AlertDialog,
   AlertDialogBody,
@@ -18,8 +19,6 @@ import {
   HStack,
   IconButton,
   Select,
-  Skeleton,
-  SkeletonText,
   Stat,
   StatLabel,
   StatNumber,
@@ -32,13 +31,13 @@ import {
   Tooltip,
   Tr,
   VStack,
+  useBreakpointValue,
   useDisclosure,
   useToast,
 } from "@chakra-ui/react";
 import { DeleteIcon, EditIcon, ViewIcon } from "@chakra-ui/icons";
 import Layout from "@/components/Layout";
 import SearchBar from "@/components/SearchBar";
-import { db } from "@/lib/db";
 import { GPA_FILTERS, MAJORS, type GpaFilter } from "@/lib/majors";
 import type { Student } from "@/types/student";
 
@@ -68,13 +67,14 @@ function useDebouncedValue<T>(value: T, delay: number): T {
 }
 
 export default function StudentListPage({
-  students,
+  students: initialStudents,
 }: InferGetServerSidePropsType<typeof getServerSideProps>) {
   const toast = useToast();
+  const isMobile = useBreakpointValue({ base: true, md: false });
   const [searchQuery, setSearchQuery] = useState("");
   const [majorFilter, setMajorFilter] = useState("");
   const [gpaFilter, setGpaFilter] = useState<GpaFilter>("all");
-  const [visibleStudents, setVisibleStudents] = useState(students);
+  const [visibleStudents, setVisibleStudents] = useState<Student[]>(initialStudents);
   const [isSearching, setIsSearching] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -84,6 +84,7 @@ export default function StudentListPage({
   const debouncedQuery = useDebouncedValue(searchQuery, 350);
   const hasFilters = Boolean(searchQuery || majorFilter || gpaFilter !== "all");
 
+  // Fetch students from API when filters change
   useEffect(() => {
     const controller = new AbortController();
 
@@ -100,9 +101,7 @@ export default function StudentListPage({
           signal: controller.signal,
         });
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch students.");
-        }
+        if (!response.ok) throw new Error("Failed to fetch students.");
 
         const data = (await response.json()) as Student[];
         setVisibleStudents(data);
@@ -154,11 +153,9 @@ export default function StudentListPage({
       setIsDeleting(true);
       const response = await fetch(`/api/students/${selectedStudent.id}`, { method: "DELETE" });
 
-      if (!response.ok) {
-        throw new Error("Failed to delete student");
-      }
+      if (!response.ok) throw new Error("Failed to delete student");
 
-      setVisibleStudents((prev) => prev.filter((student) => student.id !== selectedStudent.id));
+      setVisibleStudents((prev) => prev.filter((s) => s.id !== selectedStudent.id));
       toast({
         title: "Student deleted",
         description: `${selectedStudent.name} has been removed.`,
@@ -182,10 +179,10 @@ export default function StudentListPage({
 
   return (
     <Layout title="All Students | Student Management">
-      <VStack align="stretch" spacing={6} className="dashboard-reveal">
+      <VStack align="stretch" spacing={6} className="space-y-6">
         <Box>
-          <Heading size="lg" color="gray.800">Student Dashboard</Heading>
-          <Text mt={1} color="gray.600">
+          <Heading size="lg" className="text-gray-800">Student Dashboard</Heading>
+          <Text mt={1} className="text-gray-500">
             Track records, filter quickly, and manage each student profile.
           </Text>
         </Box>
@@ -200,7 +197,7 @@ export default function StudentListPage({
           />
         </Grid>
 
-        <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="xl" p={{ base: 4, md: 5 }} boxShadow="sm">
+        <Box className="rounded-xl border border-gray-200 bg-white shadow-sm" p={{ base: 4, md: 5 }}>
           <VStack align="stretch" spacing={3}>
             <SearchBar
               value={searchQuery}
@@ -209,7 +206,7 @@ export default function StudentListPage({
               isLoading={isSearching}
             />
 
-            <HStack align="stretch" spacing={3} flexWrap="wrap">
+            <HStack align="stretch" spacing={3} className="flex-wrap">
               <Select value={majorFilter} onChange={(event) => setMajorFilter(event.target.value)} maxW={{ base: "full", md: "260px" }} bg="white">
                 <option value="">All majors</option>
                 {MAJORS.map((major) => (
@@ -242,11 +239,17 @@ export default function StudentListPage({
           </VStack>
         </Box>
 
-        <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="xl" boxShadow="sm" overflowX="auto">
+        <Box className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-x-auto">
           {isSearching ? (
             <StudentTableSkeleton />
           ) : visibleStudents.length === 0 ? (
             <EmptyState isFiltered={hasFilters} />
+          ) : isMobile ? (
+            <VStack align="stretch" spacing={0} divider={<Box borderBottom="1px solid" borderColor="gray.100" />}>
+              {visibleStudents.map((student) => (
+                <StudentCard key={student.id} student={student} onDelete={openDelete} />
+              ))}
+            </VStack>
           ) : (
             <Table variant="simple">
               <Thead bg="gray.50">
@@ -260,12 +263,12 @@ export default function StudentListPage({
               </Thead>
               <Tbody>
                 {visibleStudents.map((student) => (
-                  <Tr key={student.id}>
-                    <Td fontWeight="semibold" color="gray.800">{student.name}</Td>
-                    <Td fontFamily="mono" color="gray.600">{student.registrationNumber}</Td>
-                    <Td color="gray.700">{student.major}</Td>
+                  <Tr key={student.id} className="transition-colors hover:bg-gray-50">
+                    <Td className="font-semibold text-gray-800">{student.name}</Td>
+                    <Td className="font-mono text-gray-500">{student.registrationNumber}</Td>
+                    <Td className="text-gray-700">{student.major}</Td>
                     <Td isNumeric>
-                      <Badge colorScheme={getGpaBadgeColor(student.gpa)} px={2.5} py={1} borderRadius="full">
+                      <Badge colorScheme={getGpaBadgeColor(student.gpa)} className="rounded-full px-2.5 py-1">
                         {student.gpa.toFixed(2)}
                       </Badge>
                     </Td>
@@ -313,7 +316,7 @@ export default function StudentListPage({
 
       <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={closeDelete}>
         <AlertDialogOverlay>
-          <AlertDialogContent>
+          <AlertDialogContent mx={4}>
             <AlertDialogHeader>Delete Student</AlertDialogHeader>
             <AlertDialogBody>
               {selectedStudent
@@ -335,6 +338,38 @@ export default function StudentListPage({
   );
 }
 
+function StudentCard({ student, onDelete }: { student: Student; onDelete: (s: Student) => void }) {
+  return (
+    <Box className="p-4">
+      <HStack justify="space-between" align="start" mb={2}>
+        <Box flex={1} minW={0}>
+          <Text className="font-semibold text-sm text-gray-800 truncate">
+            {student.name}
+          </Text>
+          <Text className="font-mono text-xs text-gray-500">
+            {student.registrationNumber}
+          </Text>
+        </Box>
+        <Badge colorScheme={getGpaBadgeColor(student.gpa)} className="rounded-full px-2 py-0.5 text-xs shrink-0">
+          {student.gpa.toFixed(2)}
+        </Badge>
+      </HStack>
+      <Text className="text-xs text-gray-600 mb-3">{student.major}</Text>
+      <HStack spacing={2}>
+        <Button as={NextLink} href={`/students/${student.id}`} size="xs" variant="outline" leftIcon={<ViewIcon />}>
+          View
+        </Button>
+        <Button as={NextLink} href={`/students/${student.id}/edit`} size="xs" variant="outline" leftIcon={<EditIcon />}>
+          Edit
+        </Button>
+        <Button size="xs" variant="outline" colorScheme="red" leftIcon={<DeleteIcon />} onClick={() => onDelete(student)}>
+          Delete
+        </Button>
+      </HStack>
+    </Box>
+  );
+}
+
 function DashboardStat({
   label,
   value,
@@ -346,14 +381,14 @@ function DashboardStat({
 }) {
   return (
     <GridItem>
-      <Stat bg="white" border="1px solid" borderColor="gray.200" borderRadius="xl" p={5} boxShadow="sm">
-        <StatLabel color="gray.500" fontSize="xs" textTransform="uppercase" letterSpacing="0.06em">
+      <Stat className="rounded-xl border border-gray-200 bg-white shadow-sm p-5">
+        <StatLabel className="text-gray-500 text-xs uppercase tracking-wide">
           {label}
         </StatLabel>
-        <StatNumber mt={2} fontSize="2xl" color="gray.800">
+        <StatNumber mt={2} className="text-2xl text-gray-800">
           {value}
         </StatNumber>
-        {subtitle ? <Text color="gray.500" fontSize="sm">{subtitle}</Text> : null}
+        {subtitle ? <Text className="text-sm text-gray-500">{subtitle}</Text> : null}
       </Stat>
     </GridItem>
   );
@@ -361,11 +396,11 @@ function DashboardStat({
 
 function StudentTableSkeleton() {
   return (
-    <VStack align="stretch" spacing={5} py={6} px={6}>
+    <VStack align="stretch" spacing={5} className="py-6 px-6">
       {Array.from({ length: 5 }).map((_, index) => (
         <Box key={index}>
-          <Skeleton height="12px" mb={2} borderRadius="md" />
-          <SkeletonText noOfLines={1} skeletonHeight={3} width="60%" />
+          <Box className="h-3 mb-2 rounded bg-gray-200 animate-pulse" />
+          <Box className="h-2 rounded bg-gray-100 animate-pulse w-3/5" />
         </Box>
       ))}
     </VStack>
@@ -374,11 +409,11 @@ function StudentTableSkeleton() {
 
 function EmptyState({ isFiltered }: { isFiltered: boolean }) {
   return (
-    <Box px={4} py={12} textAlign="center">
-      <Heading size="md" mb={2} color="gray.800">
+    <Box className="px-4 py-12 text-center">
+      <Heading size="md" className="mb-2 text-gray-800">
         {isFiltered ? "No matching students" : "No students yet"}
       </Heading>
-      <Text color="gray.500">
+      <Text className="text-gray-500">
         {isFiltered
           ? "Try adjusting search or filter values."
           : "Create your first student record to get started."}

@@ -104,12 +104,8 @@ export default function StudentForm({ initialData, isEdit = false }: StudentForm
     <Box
       as="form"
       onSubmit={onSubmit}
-      bg="white"
+      className="rounded-xl border border-gray-200 bg-white shadow-sm"
       p={{ base: 5, md: 8 }}
-      borderRadius="xl"
-      border="1px solid"
-      borderColor="gray.200"
-      boxShadow="sm"
     >
       <VStack spacing={6} align="stretch">
         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
@@ -151,8 +147,8 @@ export default function StudentForm({ initialData, isEdit = false }: StudentForm
           <FormErrorMessage>{errors.dob?.message}</FormErrorMessage>
         </FormControl>
 
-        <HStack justify="space-between" flexWrap="wrap" gap={3}>
-          <Text color="gray.500" fontSize="sm">
+        <HStack justify="space-between" className="flex-wrap gap-3">
+          <Text className="text-sm text-gray-500">
             All fields are required and validated on both client and server.
           </Text>
           <Button type="submit" colorScheme="blue" size="lg" isLoading={isSubmitting} loadingText={isEdit ? "Updating..." : "Creating..."}>

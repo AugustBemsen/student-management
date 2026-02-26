@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
+import { localDb as db } from "@/lib/localDb";
 
-describe("In-memory database", () => {
+describe("localStorage database", () => {
   describe("getAll", () => {
     it("returns seeded students", () => {
       const students = db.getAll();

@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { db } from "@/lib/db";
+import { requireApiAuth } from "@/lib/auth";
 import {
   formToStudentInput,
   studentFormSchema,
@@ -13,10 +14,15 @@ type ApiResponse =
   | { errors: Record<string, string> }
   | { message: string };
 
-export default function handler(
+export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ApiResponse>
 ) {
+  const isAuthorized = await requireApiAuth(req, res);
+  if (!isAuthorized) {
+    return;
+  }
+
   const { id } = req.query;
 
   if (typeof id !== "string") {
